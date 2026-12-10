@@ -6,7 +6,9 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-11-02
+## [1.0.0] - 2026-12-10
+
+This is the release candidate date, not the PyPI publication date.
 
 ### Stable
 
@@ -54,7 +56,10 @@ All notable changes to this project are documented here. The format follows
 - Integer subclasses use their underlying value for encoding, both ULID parts and
   UUID version checks. Overridden comparisons and arithmetic cannot bypass bounds or
   crash encoding; valid unhashable version integers are accepted. Booleans remain
-  rejected, and typed errors retain the original input in `.value`.
+  rejected, and typed errors retain the original input in `.value`. Non-integers
+  cannot replace or run a custom `__class__` property during argument checks.
+- A closed stdout pipe returns exit status 1 without a shutdown diagnostic for both
+  normal output and help or version output.
 - The guide documents `increment_ulid`'s lenient option; contribution instructions
   describe integration-test disk/network requirements and `IDCHECK_SCRATCH`.
 

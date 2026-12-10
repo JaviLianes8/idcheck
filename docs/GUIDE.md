@@ -58,6 +58,7 @@ Some errors are not `IdCheckError`, because they signal a programming error rath
 bad data: `is_uuid` and friends raise a plain `ValueError` for a `version=` argument
 outside 1 to 8 and `TypeError` for a non-integer one, and `encode_ulid` and
 `ulid_from_parts` raise `TypeError` for a non-integer (booleans included in both cases).
+Type checks use the actual class, not an object's reported `__class__`.
 
 Default exception messages omit input; `.value` deliberately retains it, so avoid
 logging that attribute when it may be sensitive. Nonempty custom `message` arguments
@@ -140,6 +141,7 @@ idcheck time     [--kind ...] [--lenient] [--unix-ns] [ID ...]
   nanoseconds with `--unix-ns`.
 - Exit status 0 when every identifier passes, 1 otherwise, including usage errors.
   Errors go to stderr as `idcheck: <reason>: <description>`.
+  A closed stdout pipe exits with status 1 and no extra diagnostic.
 
 ## Stable 1.0 interface
 

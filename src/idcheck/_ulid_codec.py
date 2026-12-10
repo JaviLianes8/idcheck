@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 from ._errors import InvalidULIDError, Reason
 
 ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
@@ -50,9 +52,9 @@ def require_ulid(value: object, lenient: bool) -> int:
 
 def check_int(value: object, maximum: int, name: str) -> int:
     """Return ``value`` if it is an int in ``0..maximum``, else raise."""
-    if isinstance(value, bool) or not isinstance(value, int):
+    if type(value) is bool or not issubclass(type(value), int):
         raise TypeError(f"{name} must be an int")
-    number = int.__int__(value)
+    number = int.__int__(cast(int, value))
     if not 0 <= number <= maximum:
         raise InvalidULIDError(Reason.OUT_OF_RANGE, value, f"{name} out of range")
     return number

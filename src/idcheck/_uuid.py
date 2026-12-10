@@ -60,7 +60,7 @@ class UUIDInfo:
 def _check_version_argument(version: int | None) -> int | None:
     if version is None:
         return None
-    if isinstance(version, bool) or not isinstance(version, int):
+    if type(version) is bool or not issubclass(type(version), int):
         raise TypeError("version must be an int")
     version = int.__int__(version)
     if version not in _VERSIONS:
