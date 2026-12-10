@@ -31,7 +31,7 @@ exit status: 0 when every identifier passes, 1 otherwise (errors go to stderr).
 class _Parser(argparse.ArgumentParser):
     def error(self, message: str) -> NoReturn:
         self.print_usage(sys.stderr)
-        self.exit(1, f"{self.prog}: error: {message}\n")
+        self.exit(1, f"{self.prog}: error: invalid command line arguments (see --help)\n")
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -97,7 +97,7 @@ def _run_each(ids: Iterator[str], work: Callable[[str], str], out: TextIO, err: 
         try:
             print(work(text), file=out)
         except IdCheckError as error:
-            print(f"idcheck: {text}: {error.reason.value}: {error.reason.description}", file=err)
+            print(f"idcheck: {error.reason.value}: {error.reason.description}", file=err)
             status = 1
     return status
 
@@ -123,16 +123,26 @@ def main(
     if stdin is None and hasattr(sys.stdin, "reconfigure"):
         # Identifiers are ASCII; utf-8-sig drops the BOM some editors write on Windows.
         sys.stdin.reconfigure(encoding="utf-8-sig", errors="replace")
-    args = _build_parser().parse_args(argv)
     out, err = stdout or sys.stdout, stderr or sys.stderr
     try:
-        return _dispatch(args, _identifiers(args.ids, stdin or sys.stdin), out, err)
+        try:
+            args = _build_parser().parse_args(argv)
+        except SystemExit as error:
+            if error.code == 0:
+                sys.stdout.flush()
+            raise
+        status = _dispatch(args, _identifiers(args.ids, stdin or sys.stdin), out, err)
+        if stdout is None:
+            out.flush()
+        return status
     except OSError as error:
         # The reader went away (for example ``| head -1``). Windows reports EINVAL.
         if not isinstance(error, BrokenPipeError) and error.errno != errno.EINVAL:
             raise
         if stdout is None:
-            os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+            # Prevent a second flush to the broken pipe during interpreter shutdown.
+            with open(os.devnull, "wb") as sink:
+                os.dup2(sink.fileno(), sys.stdout.fileno())
         return 1
 
 
